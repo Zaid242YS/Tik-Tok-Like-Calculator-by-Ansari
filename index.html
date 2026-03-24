@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premium Revenue & Meta Ads Planner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root{
+      --green-950:#052e16;
+      --green-900:#14532d;
+      --green-800:#166534;
+      --green-700:#15803d;
+      --green-600:#16a34a;
+      --green-100:#dcfce7;
+      --green-50:#f0fdf4;
+      --white:#ffffff;
+      --slate-900:#0f172a;
+      --slate-700:#334155;
+      --slate-600:#475569;
+      --slate-300:#cbd5e1;
+      --slate-200:#e2e8f0;
+      --slate-100:#f1f5f9;
+      --shadow:0 18px 45px rgba(2, 6, 23, 0.14);
+      --radius:18px;
+    }
+
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%);
+      color: var(--slate-900);
+      padding: 22px;
+    }
+
+    .app-shell{
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid #dbeafe;
+    }
+
+    .topbar{
+      background: linear-gradient(135deg, var(--green-950), var(--green-800));
+      color: var(--white);
+      padding: 26px 28px;
+    }
+
+    .topbar h1{
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .topbar p{
+      max-width: 900px;
+      line-height: 1.55;
+      opacity: 0.95;
+      font-size: 1rem;
+    }
+
+    .layout{
+      display: grid;
+      grid-template-columns: 30% 70%;
+      min-height: 820px;
+    }
+
+    .sidebar{
+      background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
+      border-right: 1px solid var(--slate-200);
+      padding: 24px 18px;
+    }
+
+    .main{
+      padding: 24px;
+      background: #fcfffd;
+    }
+
+    .nav-title{
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--green-900);
+      font-weight: bold;
+      margin-bottom: 14px;
+      padding-left: 6px;
+    }
+
+    .tab-btn{
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d1fae5;
+      background: var(--white);
+      color: var(--green-950);
+      padding: 16px 16px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.25s ease;
+      box-shadow: 0 6px 18px rgba(20, 83, 45, 0.06);
+    }
+
+    .tab-btn:hover,
+    .tab-btn.active{
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .panel{
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .panel.active{
+      display: block;
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0; transform: translateY(8px);}
+      to{opacity:1; transform: translateY(0);}
+    }
+
+    .card{
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--slate-200);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2{
+      color: var(--green-900);
+      margin-bottom: 8px;
+      font-size: 1.4rem;
+    }
+
+    .card h3{
+      color: var(--green-900);
+      margin-bottom: 14px;
+      font-size: 1.1rem;
+    }
+
+    .card p{
+      line-height: 1.55;
+      color: var(--slate-700);
+    }
+
+    .grid-2{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid-3{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .metric{
+      background: linear-gradient(180deg, #f0fdf4, #ffffff);
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .metric .label{
+      font-size: 0.92rem;
+      color: var(--green-900);
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .metric .value{
+      font-size: 1.55rem;
+      font-weight: bold;
+      color: var(--slate-900);
+      line-height: 1.1;
+    }
+
+    label{
+      display: block;
+      margin-bottom: 6px;
+      color: var(--green-950);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    input, select, textarea{
+      width: 100%;
+      border: 1px solid var(--slate-300);
+      border-radius: 12px;
+      padding: 12px 12px;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--slate-900);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    textarea{
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: var(--green-700);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+
+    .btn-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button.action{
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .primary{ background: linear-gradient(135deg, var(--green-900), var(--green-700)); color: #fff; }
+    .secondary{ background: #e2e8f0; color: var(--slate-900); }
+    .ghost{ background: #f0fdf4; color: var(--green-950); border: 1px solid #bbf7d0; }
+
+    button.action:hover{ transform: translateY(-1px); }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    th, td{
+      border-bottom: 1px solid var(--slate-200);
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th{
+      background: #ecfdf5;
+      color: var(--green-950);
+    }
+
+    .table-wrap{
+      overflow-x: auto;
+    }
+
+    .note-box{
+      background: #f8fafc;
+      border-left: 5px solid var(--green-700);
+      padding: 14px 16px;
+      border-radius: 12px;
+      color: var(--slate-700);
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    canvas{
+      width: 100%;
+      height: 320px;
+      display: block;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+    }
+
+    .summary-box{
+      background: linear-gradient(180deg, #ffffff, #f0fdf4);
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 18px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: var(--slate-800);
+      min-height: 300px;
+    }
+
+    .small{
+      font-size: 0.9rem;
+      color: var(--slate-600);
+    }
+
+    .pill{
+      display: inline-block;
+      padding: 8px 12px;
+      background: #ecfdf5;
+      color: var(--green-900);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1024px){
+      .layout{ grid-template-columns: 1fr; }
+      .grid-2, .grid-3{ grid-template-columns: 1fr; }
+    }
+
+    @media print{
+      body{ background: white; padding: 0; }
+      .sidebar, .btn-row, .topbar p{ display: none !important; }
+      .layout{ display:block; }
+      .main{ padding: 0; }
+      .card{ box-shadow:none; border:1px solid #ddd; page-break-inside: avoid; }
+      .topbar{
+        background: white !important;
+        color: black !important;
+        border-bottom: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <h1>Premium Revenue & Meta Ads Planner</h1>
+      <p>
+        A dark green business planning tool for pricing, unit sales, bundles, upsells, Meta ads breakeven,
+        and printable summary reports. Built for entry offers that need a stronger business model behind them.
+      </p>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-title">Planner Sections</div>
+        <button class="tab-btn active" onclick="openTab('dashboard', this)">1. Revenue Dashboard</button>
+        <button class="tab-btn" onclick="openTab('revenueTablePanel', this)">2. Revenue Table</button>
+        <button class="tab-btn" onclick="openTab('bundlePanel', this)">3. Bundle Calculator</button>
+        <button class="tab-btn" onclick="openTab('metaPanel', this)">4. Meta Ads Breakeven</button>
+        <button class="tab-btn" onclick="openTab('summaryPanel', this)">5. Business Summary</button>
+
+        <div class="card" style="margin-top:18px;">
+          <h3>Quick Action Center</h3>
+
+          <label for="productName">Product Name</label>
+          <input id="productName" type="text" value="My $7.99 Offer" />
+
+          <label for="basePrice">Base Product Price ($)</label>
+          <input id="basePrice" type="number" step="0.01" value="7.99" />
+
+          <label for="startUnits">Start Units</label>
+          <input id="startUnits" type="number" value="100" />
+
+          <label for="endUnits">End Units</label>
+          <input id="endUnits" type="number" value="1200" />
+
+          <label for="stepUnits">Step Size</label>
+          <input id="stepUnits" type="number" value="100" />
+
+          <div class="btn-row">
+            <button class="action primary" onclick="calculateAll()">Calculate</button>
+            <button class="action secondary" onclick="clearPlanner()">Clear Data</button>
+            <button class="action ghost" onclick="window.print()">Save as PDF</button>
+          </div>
+
+          <div class="note-box">
+            This app works best when you use a low-priced front-end offer, then improve the model with upsells, bundles, and follow-up marketing.
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="dashboard" class="panel active">
+          <div class="card">
+            <h2>Revenue Dashboard</h2>
+            <p>Use this section to model the relationship between price, revenue goals, daily targets, and backend monetization.</p>
+          </div>
+
+          <div class="card">
+            <h3>Goal Inputs</h3>
+            <div class="grid-2">
+              <div>
+                <label for="monthlyGoal">Monthly Revenue Goal ($)</label>
+                <input id="monthlyGoal" type="number" value="2000" />
+              </div>
+              <div>
+                <label for="dailyGoal">Daily Revenue Goal ($)</label>
+                <input id="dailyGoal" type="number" value="200" />
+              </div>
+              <div>
+                <label for="upsellRate">Upsell Take Rate (%)</label>
+                <input id="upsellRate" type="number" value="10" />
+              </div>
+              <div>
+                <label for="upsellPrice">Upsell Price ($)</label>
+                <input id="upsellPrice" type="number" value="27" />
+              </div>
+              <div>
+                <label for="emailConvRate">Email Follow-Up Conversion (%)</label>
+                <input id="emailConvRate" type="number" value="3" />
+              </div>
+              <div>
+                <label for="emailOfferPrice">Email Offer Price ($)</label>
+                <input id="emailOfferPrice" type="number" value="47" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="metric">
+              <div class="label">Sales Needed for Monthly Goal</div>
+              <div class="value" id="metricMonthlySales">0</div>
+            </div>
+            <div class="metric">
+              <div class="label">Sales Needed Per Day</div>
+              <div class="value" id="metricDailySales">0</div>
+            </div>
+            <div class="metric">
+              <div class="label">Projected Backend Revenue</div>
+              <div class="value" id="metricBackendRevenue">$0.00</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Revenue Chart</h3>
+            <canvas id="revenueChart" width="1100" height="320"></canvas>
+          </div>
+
+          <div class="card">
+            <h3>Business Coach Commentary</h3>
+            <div id="coachCommentary" class="note-box"></div>
+          </div>
+        </section>
+
+        <section id="revenueTablePanel" class="panel">
+          <div class="card">
+            <h2>Revenue Table</h2>
+            <p>This ladder shows how your base offer performs from 100 to 1200 units or any range you choose.</p>
+            <div class="table-wrap">
+              <table id="revenueTable">
+                <thead>
+                  <tr>
+                    <th>Units Sold</th>
+                    <th>Price</th>
+                    <th>Revenue</th>
+                    <th>Upsell Revenue</th>
+                    <th>Email Offer Revenue</th>
+                    <th>Total Revenue Potential</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="bundlePanel" class="panel">
+          <div class="card">
+            <h2>Bundle Calculator</h2>
+            <p>Use this section to test whether a bundle can reduce your dependence on high sales volume.</p>
+          </div>
+
+          <div class="card">
+            <div class="grid-2">
+              <div>
+                <label for="bundlePrice">Bundle Price ($)</label>
+                <input id="bundlePrice" type="number" value="47" />
+              </div>
+              <div>
+                <label for="bundleTakeRate">Bundle Take Rate (%)</label>
+                <input id="bundleTakeRate" type="number" value="8" />
+              </div>
+              <div>
+                <label for="premiumOfferPrice">Premium Offer Price ($)</label>
+                <input id="premiumOfferPrice" type="number" value="97" />
+              </div>
+              <div>
+                <label for="premiumTakeRate">Premium Offer Take Rate (%)</label>
+                <input id="premiumTakeRate" type="number" value="2" />
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="metric">
+                <div class="label">Bundle Revenue</div>
+                <div class="value" id="bundleRevenueMetric">$0.00</div>
+              </div>
+              <div class="metric">
+                <div class="label">Premium Revenue</div>
+                <div class="value" id="premiumRevenueMetric">$0.00</div>
+              </div>
+              <div class="metric">
+                <div class="label">Average Revenue Per Buyer</div>
+                <div class="value" id="avgRevenueMetric">$0.00</div>
+              </div>
+            </div>
+
+            <div class="note-box" id="bundleCommentary"></div>
+          </div>
+        </section>
+
+        <section id="metaPanel" class="panel">
+          <div class="card">
+            <h2>Meta Ads Breakeven</h2>
+            <p>Estimate whether your ad cost assumptions can support the offer.</p>
+          </div>
+
+          <div class="card">
+            <div class="grid-2">
+              <div>
+                <label for="monthlyAdSpend">Monthly Ad Spend ($)</label>
+                <input id="monthlyAdSpend" type="number" value="300" />
+              </div>
+              <div>
+                <label for="cpc">Estimated Cost Per Click ($)</label>
+                <input id="cpc" type="number" step="0.01" value="0.50" />
+              </div>
+              <div>
+                <label for="landingConvRate">Landing Page Conversion Rate (%)</label>
+                <input id="landingConvRate" type="number" step="0.1" value="2.5" />
+              </div>
+              <div>
+                <label for="checkoutConvRate">Checkout Completion Rate (%)</label>
+                <input id="checkoutConvRate" type="number" step="0.1" value="60" />
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="metric">
+                <div class="label">Estimated Clicks</div>
+                <div class="value" id="clicksMetric">0</div>
+              </div>
+              <div class="metric">
+                <div class="label">Estimated Buyers</div>
+                <div class="value" id="buyersMetric">0</div>
+              </div>
+              <div class="metric">
+                <div class="label">Estimated ROAS</div>
+                <div class="value" id="roasMetric">0.00x</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:18px; margin-bottom:0;">
+              <h3>Meta Ads Reading</h3>
+              <div id="metaCommentary" class="note-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="summaryPanel" class="panel">
+          <div class="card">
+            <h2>Business Summary</h2>
+            <p>This summary is designed for printing, saving as PDF, or copying into your notes, user guide, or sales planning document.</p>
+
+            <div class="btn-row">
+              <button class="action primary" onclick="copySummary()">Copy Summary</button>
+              <button class="action ghost" onclick="window.print()">Print / Save as PDF</button>
+            </div>
+
+            <div class="summary-box" id="businessSummary"></div>
+
+            <div class="small" style="margin-top:12px;">
+              Tip: Use this summary to build your landing page message, Meta ad planning sheet, or product launch dashboard.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(value){
+      return "$" + Number(value).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatInt(value){
+      return Math.round(Number(value || 0)).toLocaleString();
+    }
+
+    function safeNum(id){
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function openTab(panelId, btn){
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(panelId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function clearPlanner(){
+      const defaults = {
+        productName: "My $7.99 Offer",
+        basePrice: 7.99,
+        startUnits: 100,
+        endUnits: 1200,
+        stepUnits: 100,
+        monthlyGoal: 2000,
+        dailyGoal: 200,
+        upsellRate: 10,
+        upsellPrice: 27,
+        emailConvRate: 3,
+        emailOfferPrice: 47,
+        bundlePrice: 47,
+        bundleTakeRate: 8,
+        premiumOfferPrice: 97,
+        premiumTakeRate: 2,
+        monthlyAdSpend: 300,
+        cpc: 0.50,
+        landingConvRate: 2.5,
+        checkoutConvRate: 60
+      };
+
+      for (const id in defaults){
+        document.getElementById(id).value = defaults[id];
+      }
+      localStorage.removeItem("premiumRevenuePlannerData");
+      calculateAll();
+    }
+
+    function saveState(){
+      const ids = [
+        "productName","basePrice","startUnits","endUnits","stepUnits",
+        "monthlyGoal","dailyGoal","upsellRate","upsellPrice",
+        "emailConvRate","emailOfferPrice","bundlePrice","bundleTakeRate",
+        "premiumOfferPrice","premiumTakeRate","monthlyAdSpend","cpc",
+        "landingConvRate","checkoutConvRate"
+      ];
+      const data = {};
+      ids.forEach(id => data[id] = document.getElementById(id).value);
+      localStorage.setItem("premiumRevenuePlannerData", JSON.stringify(data));
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem("premiumRevenuePlannerData");
+      if(!raw) return;
+      try{
+        const data = JSON.parse(raw);
+        Object.keys(data).forEach(id => {
+          const el = document.getElementById(id);
+          if(el) el.value = data[id];
+        });
+      }catch(e){}
+    }
+
+    function calculateAll(){
+      saveState();
+
+      const productName = document.getElementById("productName").value || "My Offer";
+      const basePrice = safeNum("basePrice");
+      const startUnits = safeNum("startUnits");
+      const endUnits = safeNum("endUnits");
+      const stepUnits = safeNum("stepUnits") || 100;
+
+      const monthlyGoal = safeNum("monthlyGoal");
+      const dailyGoal = safeNum("dailyGoal");
+      const upsellRate = safeNum("upsellRate") / 100;
+      const upsellPrice = safeNum("upsellPrice");
+      const emailConvRate = safeNum("emailConvRate") / 100;
+      const emailOfferPrice = safeNum("emailOfferPrice");
+
+      const bundlePrice = safeNum("bundlePrice");
+      const bundleTakeRate = safeNum("bundleTakeRate") / 100;
+      const premiumOfferPrice = safeNum("premiumOfferPrice");
+      const premiumTakeRate = safeNum("premiumTakeRate") / 100;
+
+      const monthlyAdSpend = safeNum("monthlyAdSpend");
+      const cpc = safeNum("cpc");
+      const landingConvRate = safeNum("landingConvRate") / 100;
+      const checkoutConvRate = safeNum("checkoutConvRate") / 100;
+
+      const monthlySalesNeeded = basePrice > 0 ? Math.ceil(monthlyGoal / basePrice) : 0;
+      const dailySalesNeeded = basePrice > 0 ? Math.ceil(dailyGoal / basePrice) : 0;
+
+      const backendRevenue =
+        (monthlySalesNeeded * upsellRate * upsellPrice) +
+        (monthlySalesNeeded * emailConvRate * emailOfferPrice);
+
+      document.getElementById("metricMonthlySales").textContent = formatInt(monthlySalesNeeded);
+      document.getElementById("metricDailySales").textContent = formatInt(dailySalesNeeded);
+      document.getElementById("metricBackendRevenue").textContent = formatMoney(backendRevenue);
+
+      const bundleRevenue = monthlySalesNeeded * bundleTakeRate * bundlePrice;
+      const premiumRevenue = monthlySalesNeeded * premiumTakeRate * premiumOfferPrice;
+      const avgRevenuePerBuyer =
+        basePrice +
+        (upsellRate * upsellPrice) +
+        (emailConvRate * emailOfferPrice) +
+        (bundleTakeRate * bundlePrice) +
+        (premiumTakeRate * premiumOfferPrice);
+
+      document.getElementById("bundleRevenueMetric").textContent = formatMoney(bundleRevenue);
+      document.getElementById("premiumRevenueMetric").textContent = formatMoney(premiumRevenue);
+      document.getElementById("avgRevenueMetric").textContent = formatMoney(avgRevenuePerBuyer);
+
+      const clicks = cpc > 0 ? monthlyAdSpend / cpc : 0;
+      const buyers = clicks * landingConvRate * checkoutConvRate;
+      const projectedFrontRevenue = buyers * basePrice;
+      const projectedBackRevenue =
+        (buyers * upsellRate * upsellPrice) +
+        (buyers * emailConvRate * emailOfferPrice) +
+        (buyers * bundleTakeRate * bundlePrice) +
+        (buyers * premiumTakeRate * premiumOfferPrice);
+      const totalProjectedRevenue = projectedFrontRevenue + projectedBackRevenue;
+      const roas = monthlyAdSpend > 0 ? totalProjectedRevenue / monthlyAdSpend : 0;
+
+      document.getElementById("clicksMetric").textContent = formatInt(clicks);
+      document.getElementById("buyersMetric").textContent = formatInt(buyers);
+      document.getElementById("roasMetric").textContent = roas.toFixed(2) + "x";
+
+      populateRevenueTable(basePrice, startUnits, endUnits, stepUnits, upsellRate, upsellPrice, emailConvRate, emailOfferPrice);
+      drawChart(basePrice, startUnits, endUnits, stepUnits);
+      writeCommentary({
+        productName, basePrice, monthlyGoal, dailyGoal,
+        monthlySalesNeeded, dailySalesNeeded, backendRevenue,
+        avgRevenuePerBuyer, bundleRevenue, premiumRevenue,
+        monthlyAdSpend, clicks, buyers, roas, totalProjectedRevenue
+      });
+    }
+
+    function populateRevenueTable(basePrice, startUnits, endUnits, stepUnits, upsellRate, upsellPrice, emailConvRate, emailOfferPrice){
+      const tbody = document.querySelector("#revenueTable tbody");
+      tbody.innerHTML = "";
+
+      for(let units = startUnits; units <= endUnits; units += stepUnits){
+        const baseRevenue = units * basePrice;
+        const upsellRevenue = units * upsellRate * upsellPrice;
+        const emailRevenue = units * emailConvRate * emailOfferPrice;
+        const totalRevenue = baseRevenue + upsellRevenue + emailRevenue;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${formatInt(units)}</td>
+          <td>${formatMoney(basePrice)}</td>
+          <td>${formatMoney(baseRevenue)}</td>
+          <td>${formatMoney(upsellRevenue)}</td>
+          <td>${formatMoney(emailRevenue)}</td>
+          <td>${formatMoney(totalRevenue)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function drawChart(basePrice, startUnits, endUnits, stepUnits){
+      const canvas = document.getElementById("revenueChart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0,0,w,h);
+
+      const padding = 60;
+      const chartW = w - padding * 2;
+      const chartH = h - padding * 2;
+
+      const labels = [];
+      const values = [];
+
+      for(let units = startUnits; units <= endUnits; units += stepUnits){
+        labels.push(units);
+        values.push(units * basePrice);
+      }
+
+      const maxVal = Math.max(...values, 1);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, h - padding);
+      ctx.lineTo(w - padding, h - padding);
+      ctx.stroke();
+
+      for(let i = 0; i < 5; i++){
+        const y = padding + (chartH / 4) * i;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(w - padding, y);
+        ctx.stroke();
+
+        const labelVal = maxVal - (maxVal / 4) * i;
+        ctx.fillStyle = "#475569";
+        ctx.font = "12px Arial";
+        ctx.fillText(formatMoney(labelVal), 8, y + 4);
+      }
+
+      ctx.beginPath();
+      for(let i = 0; i < values.length; i++){
+        const x = padding + (i / Math.max(values.length - 1, 1)) * chartW;
+        const y = h - padding - (values[i] / maxVal) * chartH;
+        if(i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      for(let i = 0; i < values.length; i++){
+        const x = padding + (i / Math.max(values.length - 1, 1)) * chartW;
+        const y = h - padding - (values[i] / maxVal) * chartH;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#14532d";
+        ctx.fill();
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "12px Arial";
+        ctx.fillText(labels[i].toLocaleString(), x - 10, h - padding + 20);
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px Arial";
+      ctx.fillText("Revenue Growth by Units Sold", padding, 28);
+      ctx.fillText("Units Sold", w / 2 - 28, h - 12);
+
+      ctx.save();
+      ctx.translate(20, h / 2 + 45);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("Revenue", 0, 0);
+      ctx.restore();
+    }
+
+    function writeCommentary(data){
+      const coachText = `
+At ${formatMoney(data.basePrice)}, your offer needs ${formatInt(data.monthlySalesNeeded)} sales per month to reach ${formatMoney(data.monthlyGoal)}.
+
+To hit ${formatMoney(data.dailyGoal)} per day, you need about ${formatInt(data.dailySalesNeeded)} sales daily.
+
+This tells us your front-end offer is a volume product. It can work, but it becomes much stronger when supported by backend monetization.
+
+Your projected backend revenue from upsells and email follow-up is ${formatMoney(data.backendRevenue)} at the monthly goal level.
+
+Coach reading:
+A low-priced product should not be forced to do all the work by itself. It should open the door. Then the real business model is strengthened through bundles, premium follow-up, and consistent email marketing.
+      `.trim();
+
+      const bundleText = `
+Your bundle and premium structure pushes average revenue per buyer to about ${formatMoney(data.avgRevenuePerBuyer)}.
+
+That is the key improvement. Instead of depending only on a ${formatMoney(data.basePrice)} sale, you begin building a ladder:
+entry product → upsell → email offer → bundle → premium help.
+
+This reduces pressure on ad performance and gives your business more breathing room.
+      `.trim();
+
+      const metaText = `
+With an ad spend of ${formatMoney(data.monthlyAdSpend)}, estimated clicks are about ${formatInt(data.clicks)}.
+
+Estimated buyers under your current assumptions: ${formatInt(data.buyers)}.
+
+Estimated total projected revenue from traffic plus backend: ${formatMoney(data.totalProjectedRevenue)}.
+
+Estimated ROAS: ${data.roas.toFixed(2)}x.
+
+Interpretation:
+${data.roas >= 2 ? "This is promising. The model suggests the offer may be workable if your landing page and follow-up are strong." :
+ data.roas >= 1 ? "This is borderline. The funnel may work, but you likely need a better conversion rate, higher average order value, or lower traffic costs." :
+ "This is weak at the moment. The offer likely needs stronger bundling, better conversion, or lower ad costs before scaling."}
+      `.trim();
+
+      const summaryText = `
+BUSINESS SUMMARY REPORT
+
+Product:
+${data.productName}
+
+Base Offer Price:
+${formatMoney(data.basePrice)}
+
+Monthly Revenue Goal:
+${formatMoney(data.monthlyGoal)}
+
+Daily Revenue Goal:
+${formatMoney(data.dailyGoal)}
+
+Sales Needed Per Month:
+${formatInt(data.monthlySalesNeeded)}
+
+Sales Needed Per Day:
+${formatInt(data.dailySalesNeeded)}
+
+Projected Backend Revenue:
+${formatMoney(data.backendRevenue)}
+
+Projected Bundle Revenue:
+${formatMoney(data.bundleRevenue)}
+
+Projected Premium Revenue:
+${formatMoney(data.premiumRevenue)}
+
+Average Revenue Per Buyer:
+${formatMoney(data.avgRevenuePerBuyer)}
+
+Monthly Ad Spend:
+${formatMoney(data.monthlyAdSpend)}
+
+Estimated Clicks:
+${formatInt(data.clicks)}
+
+Estimated Buyers:
+${formatInt(data.buyers)}
+
+Estimated ROAS:
+${data.roas.toFixed(2)}x
+
+BUSINESS COACH READING
+
+This offer works best as a front-end product, not as a stand-alone income engine. The base price is useful for attracting entry-level buyers, but the stronger business model comes from backend layers such as upsells, email offers, bundles, and premium help.
+
+The real question is not only: “Can I sell a $7.99 product?”
+The real question is: “Can this $7.99 product begin a buying journey that raises total revenue per customer?”
+
+RECOMMENDED STRUCTURE
+
+1. Meta Ad
+2. Landing Page
+3. $7.99 Entry Offer
+4. Upsell
+5. Email Follow-Up Offer
+6. Bundle Offer
+7. Premium Service or Coaching
+
+BOTTOM-LINE RECOMMENDATION
+
+Keep the low-ticket offer.
+But do not depend on it alone.
+Use it as the front door to a larger value ladder.
+      `.trim();
+
+      document.getElementById("coachCommentary").textContent = coachText;
+      document.getElementById("bundleCommentary").textContent = bundleText;
+      document.getElementById("metaCommentary").textContent = metaText;
+      document.getElementById("businessSummary").textContent = summaryText;
+    }
+
+    function copySummary(){
+      const text = document.getElementById("businessSummary").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Business summary copied.");
+      }).catch(() => {
+        alert("Copy failed. Please copy manually.");
+      });
+    }
+
+    loadState();
+    calculateAll();
+  </script>
+</body>
+</html>
